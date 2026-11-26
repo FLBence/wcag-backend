@@ -80,7 +80,7 @@ public class UserService {
     public void login(LoginDTO loginDTO){
         User user = getUserByEmail(loginDTO.email());
         if(!passwordEncoder.matches(loginDTO.password(), user.getPassword())) {
-            throw new RuntimeException("Hibás jelszó!");
+            throw new RuntimeException("Hibás bejelentkezési adatok!");
         }
     }
 

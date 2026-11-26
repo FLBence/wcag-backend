@@ -23,8 +23,12 @@ RUN ./mvnw clean package -DskipTests
 FROM eclipse-temurin:21-jre-jammy
 WORKDIR /app
 
-# Telepítsük fel a Chromiumot és a Chromium Drivert a futtató (runtime) konténerbe is!
+# Szükséges csomagok és a Chromium PPA hozzáadása a hagyományos .deb csomagokhoz
 RUN apt-get update && apt-get install -y \
+    software-properties-common \
+    gnupg2 \
+    && add-apt-repository -y ppa:xtradeb/apps \
+    && apt-get update && apt-get install -y \
     chromium \
     chromium-driver \
     && rm -rf /var/lib/apt/lists/*

@@ -57,7 +57,7 @@ public class ScanResultService {
     }
 
     /*
-     * Az MI által generált javítási javaslat hozzárendelése a megadott vizsgálati eredményhez.
+     * Az AI által generált javítási javaslat hozzárendelése a megadott vizsgálati eredményhez.
      */
     @Transactional
     public void saveSuggestion(Long scanResultId, AiSuggestionDTO suggestion){

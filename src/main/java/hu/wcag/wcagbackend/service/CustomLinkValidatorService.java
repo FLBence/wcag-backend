@@ -11,6 +11,7 @@ import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /*
@@ -19,6 +20,8 @@ import java.util.List;
 * A Selenium WebDriver segítségével összegyűjti az oldal link szövegeit,
 * majd a WcagConfig konfigurációban meghatározott szövegek alapján ellenőrzi azok szövegét.
 * Egyezés esetén WCAG hibaként kerül mentésre.
+*
+* A kódrészlet bizonyos részei, mint a hiba adatai mesterséges intelligencia segítségével készült.
 */
 @Service
 public class CustomLinkValidatorService {
@@ -50,22 +53,22 @@ public class CustomLinkValidatorService {
         */
         List<String> vagueLinks = wcagConfig.getVagueLinks();
         List<WebElement> links = webDriver.findElements(By.tagName("a"));
-
-
+        List<ScanResult> toSave = new ArrayList<>();
+        Scan scan = null;
+        WcagError linkError = null;
         for (WebElement link : links) {
-            link.getText();
             String linkText = link.getText().trim().toLowerCase();
 
             if (vagueLinks.contains(linkText)) {
                 ScanResult scanResult = new ScanResult();
 
-                Scan scan = scanRepository.findById(scanId)
+                scan = scanRepository.findById(scanId)
                         .orElseThrow(() -> new RuntimeException("Scan not found with id: " + scanId));
 
                 /*
                  * A hiba adatai mesterséges intelligencia által lettek létrehozva.
                 */
-                WcagError linkError = wcagErrorService.getOrCreateError(
+                linkError = wcagErrorService.getOrCreateError(
                         "CUSTOM-VAGUE-LINK",
                         "Vague link text",
                         "The link text is too generic, which causes accessibility issues.",
@@ -79,9 +82,10 @@ public class CustomLinkValidatorService {
                 scanResult.setWcagError(linkError);
                 scanResult.setAiSuggestion(null);
 
-                scanResultRepository.save(scanResult);
+                toSave.add(scanResult);
             }
         }
+        scanResultRepository.saveAll(toSave);
     }
 
     /*

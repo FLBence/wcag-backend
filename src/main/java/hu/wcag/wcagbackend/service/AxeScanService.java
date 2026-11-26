@@ -37,18 +37,18 @@ public class AxeScanService {
     private final ScanResultService scanResultService;
     private final WcagErrorService wcagErrorService;
     private final CustomLinkValidatorService linkValidatorService;
-    private final CustomColorContrastService customColorContrastService;
+    private final CustomAltTextValidatorService altTextValidatorService;
 
     public AxeScanService(ScanService scanService,
                           ScanResultService scanResultService,
                           WcagErrorService wcagErrorService,
                           CustomLinkValidatorService linkValidatorService,
-                          CustomColorContrastService customColorContrastService){
+                          CustomAltTextValidatorService altTextValidatorService){
         this.scanService = scanService;
         this.scanResultService = scanResultService;
         this.wcagErrorService = wcagErrorService;
         this.linkValidatorService = linkValidatorService;
-        this.customColorContrastService = customColorContrastService;
+        this.altTextValidatorService = altTextValidatorService;
     }
 
     /*
@@ -62,6 +62,7 @@ public class AxeScanService {
     */
     @Async
     public void runScan(Long scanId){
+        long scanStart = System.currentTimeMillis();
         Scan scan = scanService.getScanById(scanId);
         String websiteURL = scan.getWebsite().getUrl();
 
@@ -119,10 +120,9 @@ public class AxeScanService {
                     }
                 }
             }
-
             scanResultService.saveAllResults(scanResultsToSave);
             linkValidatorService.validateVagueLinks(scanId, driver);
-            customColorContrastService.validateColorContrast(scanId, driver);
+            altTextValidatorService.validateAltTexts(scanId, driver);
             scanService.updateScanStatus(scanId, Status.COMPLETED);
             logger.info("A szkennelés sikeresen befejeződött (scanId: {})", scanId);
         }catch (Exception e){

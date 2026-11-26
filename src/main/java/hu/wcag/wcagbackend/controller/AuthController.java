@@ -8,6 +8,7 @@ import hu.wcag.wcagbackend.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
@@ -58,9 +59,11 @@ public class AuthController {
     public ResponseEntity<String> changePassword(@RequestBody LoginDTO loginDTO){
         try{
             userService.updatePasswordByEmail(loginDTO);
-            return ResponseEntity.status(HttpStatus.OK).body("A jelszó módosítása sikeresen megtörtént!");
+            return ResponseEntity.ok("Amennyiben a megadott e-mail-cím szerepel a rendszerben, a jelszó módosítása megtörtént.");
+        }catch (UsernameNotFoundException e){
+            return  ResponseEntity.ok("Amennyiben a megadott e-mail-cím szerepel a rendszerben, a jelszó módosítása megtörtént.");
         }catch (Exception e){
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Érvénytelen kérés");
         }
     }
 }
